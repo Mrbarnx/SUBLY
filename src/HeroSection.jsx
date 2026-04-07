@@ -137,6 +137,7 @@ const HeroSection = () => {
               <a className="hover:text-white transition-colors" href="#who-we-are">Who We Are</a>
               <a className="hover:text-white transition-colors" href="#what-we-sell">What We Sell</a>
               <a className="hover:text-white transition-colors" href="#policies">Policies</a>
+              <a className="hover:text-white transition-colors" href="/privacy-policy">Privacy</a>
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-2">
@@ -176,6 +177,9 @@ const HeroSection = () => {
               <a className="rounded-xl px-3 py-2 hover:bg-white/10 transition-colors" href="#who-we-are" onClick={() => setMenuOpen(false)}>Who We Are</a>
               <a className="rounded-xl px-3 py-2 hover:bg-white/10 transition-colors" href="#what-we-sell" onClick={() => setMenuOpen(false)}>What We Sell</a>
               <a className="rounded-xl px-3 py-2 hover:bg-white/10 transition-colors" href="#policies" onClick={() => setMenuOpen(false)}>Policies</a>
+              <a className="rounded-xl px-3 py-2 hover:bg-white/10 transition-colors" href="/privacy-policy" onClick={() => setMenuOpen(false)}>Privacy Policy</a>
+              <a className="rounded-xl px-3 py-2 hover:bg-white/10 transition-colors" href="/terms-of-service" onClick={() => setMenuOpen(false)}>Terms of Service</a>
+              <a className="rounded-xl px-3 py-2 hover:bg-white/10 transition-colors" href="/data-deletion" onClick={() => setMenuOpen(false)}>Data Deletion</a>
               <a
                 className="button-lift mt-2 inline-flex items-center justify-center bg-primary hover:bg-primary/90 text-white px-4 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg shadow-primary/20"
                 href={whatsappLink}
@@ -389,6 +393,15 @@ const HeroSection = () => {
             </div>
 
             <div data-reveal data-delay="2">
+              <h4 className="text-white font-bold mb-6">Legal</h4>
+              <ul className="space-y-4 text-sm text-slate-500">
+                <li><a className="hover:text-primary transition-colors" href="/privacy-policy">Privacy Policy</a></li>
+                <li><a className="hover:text-primary transition-colors" href="/terms-of-service">Terms of Service</a></li>
+                <li><a className="hover:text-primary transition-colors" href="/data-deletion">Data Deletion Instructions</a></li>
+              </ul>
+            </div>
+
+            <div data-reveal data-delay="3">
               <h4 className="text-white font-bold mb-6">Action</h4>
               <div className="space-y-3">
                 <button className="button-lift w-full py-3 rounded-full bg-primary hover:bg-primary/90 transition-colors font-semibold">View Available Tools</button>

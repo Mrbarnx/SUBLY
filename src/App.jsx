@@ -3,18 +3,22 @@ import './App.css'
 import HeroSection from './HeroSection.jsx'
 import LeadCaptureModal from './components/LeadCaptureModal.jsx'
 import ComingSoonPage from './ComingSoonPage.jsx'
+import LegalPage from './LegalPage.jsx'
+import { legalPages } from './legalPages.js'
 
 const LEAD_CAPTURED_KEY = 'sublyLeadCaptured'
 
 function App() {
+  const currentPath = window.location.pathname
   const search = new URLSearchParams(window.location.search)
   const currentPage = search.get('page')
   const intent = search.get('intent') ?? 'signup'
   const isComingSoonPage = currentPage === 'coming-soon'
+  const legalPage = legalPages[currentPath]
 
   const [showLeadModal, setShowLeadModal] = useState(() => {
     const captured = window.localStorage.getItem(LEAD_CAPTURED_KEY) === '1'
-    return !captured && !isComingSoonPage
+    return !captured && !isComingSoonPage && !legalPage
   })
 
   useEffect(() => {
@@ -32,7 +36,7 @@ function App() {
 
   return (
     <>
-      {isComingSoonPage ? <ComingSoonPage intent={intent} /> : <HeroSection />}
+      {legalPage ? <LegalPage page={legalPage} /> : isComingSoonPage ? <ComingSoonPage intent={intent} /> : <HeroSection />}
       {showLeadModal ? <LeadCaptureModal onCaptured={handleCaptured} /> : null}
     </>
   )

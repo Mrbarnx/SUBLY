@@ -3,7 +3,6 @@ import { Turnstile } from '@marsidev/react-turnstile'
 import { countries } from 'countries-list'
 import { parsePhoneNumberFromString } from 'libphonenumber-js'
 import disposableEmailDomains from 'disposable-email-domains'
-import { hasSupabaseEnv, supabase } from '../lib/supabaseClient.js'
 
 const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
@@ -26,7 +25,7 @@ const countryOptions = Object.entries(countries)
 
 const defaultCountryCode = countryOptions.find((country) => country.countryCode === 'NG')?.countryCode ?? countryOptions[0]?.countryCode
 
-  const LeadCaptureModal = ({ onCaptured }) => {
+const LeadCaptureModal = ({ onCaptured }) => {
   const [fullName, setFullName] = useState('')
   const [selectedCountryCode, setSelectedCountryCode] = useState(defaultCountryCode)
   const [countrySearch, setCountrySearch] = useState('')
@@ -40,6 +39,7 @@ const defaultCountryCode = countryOptions.find((country) => country.countryCode 
   const [submitAttempted, setSubmitAttempted] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const countryMenuRef = useRef(null)
+  const turnstileRef = useRef(null)
 
   const selectedCountry = useMemo(
     () => countryOptions.find((country) => country.countryCode === selectedCountryCode) ?? null,
@@ -129,6 +129,11 @@ const defaultCountryCode = countryOptions.find((country) => country.countryCode 
     ? 'Complete the security check.'
     : ''
 
+  const resetTurnstile = () => {
+    setTurnstileToken('')
+    turnstileRef.current?.reset?.()
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault()
     setSubmitAttempted(true)
@@ -136,11 +141,6 @@ const defaultCountryCode = countryOptions.find((country) => country.countryCode 
 
     if (!isFormValid) {
       setErrorMessage('Please complete all required fields correctly.')
-      return
-    }
-
-    if (!hasSupabaseEnv || !supabase) {
-      setErrorMessage('Form is not configured yet. Please set Supabase environment keys.')
       return
     }
 
@@ -156,27 +156,43 @@ const defaultCountryCode = countryOptions.find((country) => country.countryCode 
 
     setIsSubmitting(true)
 
-    const combinedPhoneNumber = `+${selectedCountry.dialCode}${phoneNumber.trim()}`
+    try {
+      const response = await fetch('/api/submit-lead', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          selectedCountryCode,
+          phoneNumber: phoneNumber.trim(),
+          email: normalizedEmail,
+          wantsUpdates,
+          agreed,
+          turnstileToken,
+          pagePath: window.location.pathname,
+          userAgent: navigator.userAgent,
+        }),
+      })
 
-    const { error } = await supabase.from('lead_captures').insert({
-      full_name: fullName.trim(),
-      phone_number: combinedPhoneNumber,
-      email: normalizedEmail,
-      wants_updates: wantsUpdates,
-      consent: agreed,
-      source: 'subly-landing',
-      page_path: window.location.pathname,
-      user_agent: navigator.userAgent,
-    })
+      const result = await response.json().catch(() => ({}))
 
-    setIsSubmitting(false)
+      if (!response.ok) {
+        if (result?.code === 'turnstile_failed') {
+          resetTurnstile()
+        }
 
-    if (error) {
-      setErrorMessage(error.message)
-      return
+        setErrorMessage(result?.message ?? 'Unable to submit right now. Please try again.')
+        return
+      }
+
+      onCaptured()
+    } catch {
+      resetTurnstile()
+      setErrorMessage('Unable to submit right now. Check your connection and try again.')
+    } finally {
+      setIsSubmitting(false)
     }
-
-    onCaptured()
   }
 
   return (
@@ -332,6 +348,7 @@ const defaultCountryCode = countryOptions.find((country) => country.countryCode 
           <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
             {turnstileSiteKey ? (
               <Turnstile
+                ref={turnstileRef}
                 siteKey={turnstileSiteKey}
                 onSuccess={(token) => setTurnstileToken(token)}
                 onExpire={() => setTurnstileToken('')}
