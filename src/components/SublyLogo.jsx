@@ -1,20 +1,33 @@
-const SublyLogo = ({ compact = false, className = '' }) => {
+import sublyLogo from '../assets/brand/subly-logo.png'
+import sublyLogoDark from '../assets/brand/subly-logo-dark.png'
+import sublyLogoGlowDark from '../assets/brand/subly-logo-glow-dark.png'
+import sublyLogoWhite from '../assets/brand/subly-logo-white.png'
+import sublyLogomark from '../assets/brand/subly-logomark.png'
+
+const logoAssets = {
+  default: sublyLogo,
+  dark: sublyLogoDark,
+  glowDark: sublyLogoGlowDark,
+  white: sublyLogoWhite,
+  mark: sublyLogomark,
+}
+
+const logoLabels = {
+  default: 'Subly',
+  dark: 'Subly',
+  glowDark: 'Subly',
+  white: 'Subly',
+  mark: 'Subly logomark',
+}
+
+const SublyLogo = ({ compact = false, className = '', variant = 'default' }) => {
+  const resolvedVariant = compact ? 'mark' : variant
+  const logoSrc = logoAssets[resolvedVariant] || logoAssets.default
+
   return (
-    <div className={`subly-logo ${compact ? 'subly-logo--compact' : ''} ${className}`.trim()}>
-      <span className="subly-logo-icon" aria-hidden="true">
-        <span className="subly-logo-core" />
-        <svg viewBox="0 0 24 24" className="subly-logo-check" fill="none" aria-hidden="true">
-          <path
-            d="M5 12.5L10.2 17.3L19 8.5"
-            stroke="white"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
-      <span className="subly-logo-word">Subly</span>
-    </div>
+    <span className={`subly-logo subly-logo--${resolvedVariant} ${compact ? 'subly-logo--compact' : ''} ${className}`.trim()}>
+      <img src={logoSrc} alt={logoLabels[resolvedVariant] || 'Subly'} />
+    </span>
   )
 }
 

@@ -1,6 +1,6 @@
 # Subly Landing Page
 
-A modern, conversion-focused landing page for **Subly Digital Marketplace** built with **React + Vite + Tailwind CSS**.
+A modern, conversion-focused landing page for **Subly Digital Store** built with **React + Vite + Tailwind CSS**.
 
 This project includes:
 - Brand-focused landing UI with responsive layout
@@ -22,7 +22,8 @@ This project includes:
 - Responsive layout for mobile, tablet, and desktop
 - Card hover effects, button depth effects, glow accents
 - Mobile navbar with collapsible menu
-- Dedicated "Coming Soon" route for login/signup CTA clicks
+- Public shop, product detail, cart, checkout, and order result screens
+- Auth screens and dashboard shell for account workflows
 
 ### Lead Capture Modal (Mandatory First Visit)
 - Appears once per browser using localStorage
@@ -78,7 +79,13 @@ subly-landing/
       supabaseClient.js
     App.jsx
     HeroSection.jsx
-    ComingSoonPage.jsx
+    ShopPage.jsx
+    ProductDetailPage.jsx
+    CartPage.jsx
+    CheckoutPage.jsx
+    OrderResultPage.jsx
+    AuthScreens.jsx
+    DashboardPage.jsx
     index.css
   .env.example
   package.json

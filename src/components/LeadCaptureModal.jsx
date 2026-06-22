@@ -25,7 +25,7 @@ const countryOptions = Object.entries(countries)
 
 const defaultCountryCode = countryOptions.find((country) => country.countryCode === 'NG')?.countryCode ?? countryOptions[0]?.countryCode
 
-const LeadCaptureModal = ({ onCaptured }) => {
+const LeadCaptureModal = ({ onCaptured, onClose }) => {
   const [fullName, setFullName] = useState('')
   const [selectedCountryCode, setSelectedCountryCode] = useState(defaultCountryCode)
   const [countrySearch, setCountrySearch] = useState('')
@@ -195,10 +195,24 @@ const LeadCaptureModal = ({ onCaptured }) => {
     }
   }
 
+  const handleBackdropClick = (event) => {
+    if (event.target === event.currentTarget) {
+      onClose()
+    }
+  }
+
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-sm" onClick={handleBackdropClick}>
       <div className="w-full max-w-xl max-h-[92vh] rounded-3xl border border-white/15 bg-[#0B1324]/90 backdrop-blur-xl shadow-[0_30px_80px_rgba(4,10,30,0.65)] overflow-hidden flex flex-col">
-        <div className="px-6 sm:px-8 pt-7 sm:pt-8 pb-6 border-b border-white/10 bg-gradient-to-r from-primary/20 via-primary/8 to-transparent shrink-0">
+        <div className="relative px-6 sm:px-8 pt-7 sm:pt-8 pb-6 border-b border-white/10 bg-gradient-to-r from-primary/20 via-primary/8 to-transparent shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
+            aria-label="Close"
+          >
+            <span className="material-symbols-rounded text-lg">close</span>
+          </button>
           <p className="text-primary text-xs font-bold tracking-[0.18em] uppercase mb-3">Get Started</p>
           <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight">Get Priority Access + Free Tool Guide</h2>
           <p className="mt-3 text-slate-300 text-sm sm:text-base">
@@ -356,7 +370,7 @@ const LeadCaptureModal = ({ onCaptured }) => {
                 options={{ theme: 'dark', size: 'flexible' }}
               />
             ) : (
-              <p className="text-xs text-amber-300">Turnstile site key missing. Add `VITE_TURNSTILE_SITE_KEY` in your `.env`.</p>
+              <p className="text-xs text-teal-300">Turnstile site key missing. Add `VITE_TURNSTILE_SITE_KEY` in your `.env`.</p>
             )}
             {submitAttempted && captchaError ? (
               <p className="mt-2 text-xs text-rose-300">{captchaError}</p>
