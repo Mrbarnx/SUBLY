@@ -48,7 +48,7 @@ const TurnstileBox = ({ onSuccess }) => (
         options={{ theme: 'light', size: 'flexible' }}
       />
     ) : (
-      <p>Turnstile site key missing. Add `VITE_TURNSTILE_SITE_KEY` in your `.env`.</p>
+      <small>Preview only. Use sample details.</small>
     )}
   </div>
 )
@@ -90,7 +90,7 @@ const CountryPhoneField = ({ selectedCountryCode, setSelectedCountryCode, phoneN
         <button id="auth-country-code" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
           <span>{selectedCountry?.countryCode ?? '--'}</span>
           <small>+{selectedCountry?.dialCode ?? ''}</small>
-          <span className="material-symbols-rounded">expand_more</span>
+          <span aria-hidden="true">⌄</span>
         </button>
         {open ? (
           <div className="auth-country-menu">
@@ -146,10 +146,15 @@ const SignupScreen = ({ redirectTo }) => {
     <AuthShell
       eyebrow="Create account"
       title="Start buying smarter."
-      description="Create your Subly account to save deals, track orders, and unlock faster checkout."
+      description="Preview sign-up with sample details. This demo does not create an account or send a code."
       wide
     >
-      <form className="auth-form" onSubmit={(event) => event.preventDefault()}>
+      <form className="auth-form" onSubmit={(event) => {
+        event.preventDefault()
+        if (!accepted || !event.currentTarget.reportValidity()) return
+        window.sessionStorage.setItem('subly.signupPreview', '2026-04-05')
+        window.location.assign(withRedirect('/verify-otp', redirectTo))
+      }}>
         <div className="auth-form-grid">
           <label>
             Full name
@@ -176,17 +181,18 @@ const SignupScreen = ({ redirectTo }) => {
             <input type="password" placeholder="Repeat password" autoComplete="new-password" />
           </label>
         </div>
-        <label className="auth-check">
-          <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
-          <span>
-            I agree to Subly's <a href="/terms-of-service">Terms</a> and <a href="/privacy-policy">Privacy Policy</a>.
-          </span>
-        </label>
+        <div className="auth-check legal-accept">
+            <input type="checkbox" id="acceptTerms" name="terms" value="2026-04-05" required checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
+            <div>
+              <label htmlFor="acceptTerms">I agree to Subly’s <a href="/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</a>.</label>
+              <small>Read the <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. Links open in a new tab.</small>
+            </div>
+          </div>
         <TurnstileBox onSuccess={setCaptcha} />
-        <a className="auth-submit" href={withRedirect('/verify-otp', redirectTo)}>
-          Create account
-          <span className="material-symbols-rounded">arrow_forward</span>
-        </a>
+        <button type="submit" className="auth-submit">
+          Continue to preview
+          <span aria-hidden="true">→</span>
+        </button>
         <p className="auth-switch">Already have an account? <a href={withRedirect('/login', redirectTo)}>Log in</a></p>
       </form>
     </AuthShell>
@@ -247,6 +253,7 @@ const ForgotPasswordScreen = () => (
 )
 
 const OtpScreen = ({ redirectTo }) => {
+  const allowed = window.sessionStorage.getItem('subly.signupPreview') === '2026-04-05'
   const [digits, setDigits] = useState(['', '', '', '', '', ''])
   const [seconds, setSeconds] = useState(59)
   const inputRefs = useRef([])
@@ -268,11 +275,12 @@ const OtpScreen = ({ redirectTo }) => {
     }
   }
 
+  if (!allowed) return <p className="auth-switch"><a href="/signup">Return to sign-up to review the terms</a></p>
   return (
     <AuthShell
       eyebrow="Verify email"
       title="Enter your code."
-      description="We sent a 6-digit verification code to your email."
+      description="This is a demo. No email was sent."
     >
       <form className="auth-form" onSubmit={(event) => event.preventDefault()}>
         <div className="auth-otp-row">
@@ -347,7 +355,12 @@ const OnboardingScreen = ({ redirectTo }) => {
           </button>
         ))}
       </div>
-      <a className="auth-submit" href={redirectTo || '/shop'} onClick={() => signInDemoUser()}>
+      <a className="auth-submit" href={allowed ? redirectTo || '/shop' : '/signup'} onClick={() => {
+        if (allowed) {
+          window.sessionStorage.removeItem('subly.signupPreview')
+          signInDemoUser()
+        }
+      }}>
         Start browsing
         <span className="material-symbols-rounded">shopping_bag</span>
       </a>

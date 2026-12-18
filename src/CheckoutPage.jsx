@@ -154,6 +154,7 @@ const CheckoutPage = ({ checkoutItems: requestedItems = [], promoCode = '' }) =>
     try {
       saveStoredOrder({
         id: orderId,
+        termsVersion: '2026-04-05',
         status,
         paymentMethod: selectedPayment.label,
         receiptName,
@@ -178,8 +179,12 @@ const CheckoutPage = ({ checkoutItems: requestedItems = [], promoCode = '' }) =>
     }
   }
 
-  const handleComplete = () => {
-    if (!accepted || checkoutItems.length === 0) return
+  const handleComplete = (event) => {
+    if (!accepted || checkoutItems.length === 0) {
+      event.preventDefault()
+      document.getElementById('acceptTerms')?.reportValidity()
+      return
+    }
 
     if (paymentMethod === 'bank-transfer' || paymentMethod === 'usdt') {
       saveManualOrder('Payment Review')
@@ -329,19 +334,20 @@ const CheckoutPage = ({ checkoutItems: requestedItems = [], promoCode = '' }) =>
               ) : null}
             </div>
 
-            <label className="checkout-terms">
-              <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
-              <span>
-                I understand delivery starts after payment confirmation and agree to the <a href="/terms-of-service">Terms</a>.
-              </span>
-            </label>
+            <div className="checkout-terms legal-accept">
+            <input type="checkbox" id="acceptTerms" name="terms" value="2026-04-05" required checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
+            <div>
+              <label htmlFor="acceptTerms">I agree to Subly’s <a href="/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</a>. Delivery starts after payment confirmation.</label>
+              <small>Read the <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. Links open in a new tab.</small>
+            </div>
+          </div>
 
             <a
               className={`checkout-complete ${accepted && checkoutItems.length > 0 ? '' : 'is-disabled'}`}
-              href={accepted && checkoutItems.length > 0 ? completeHref : '#summary'}
+              href={accepted && checkoutItems.length > 0 ? completeHref : undefined}
               target={['whatsapp-order', 'telegram-order'].includes(paymentMethod) && accepted && checkoutItems.length > 0 ? '_blank' : undefined}
               rel={['whatsapp-order', 'telegram-order'].includes(paymentMethod) && accepted && checkoutItems.length > 0 ? 'noreferrer' : undefined}
-              onClick={handleComplete}
+              aria-disabled={!accepted || checkoutItems.length === 0} onClick={handleComplete}
             >
               {paymentMethod === 'whatsapp-order'
                 ? 'Send WhatsApp Order'

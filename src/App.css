@@ -4,3 +4,17 @@
   padding: 0;
   text-align: initial;
 }
+
+.auth-form .legal-accept, .checkout-form .legal-accept {display:flex;align-items:flex-start;gap:12px;min-width:0}
+.legal-accept input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#2563eb;margin:1px 0 0}
+.legal-accept label,.auth-form .legal-accept label{display:block;cursor:pointer;font:inherit;line-height:1.55;color:inherit}
+.legal-accept small{display:block;font-size:14px;line-height:1.5;margin-top:5px}
+.legal-accept a{text-decoration:underline;text-underline-offset:3px}
+.legal-accept :focus-visible{outline:3px solid #3b82f6;outline-offset:3px}
+button.auth-submit{width:100%;cursor:pointer;font-family:inherit;border:0}
+@media(prefers-reduced-motion:no-preference){.legal-accept input:checked{animation:acknowledge .22s ease-out}@keyframes acknowledge{50%{transform:scale(1.14)}}}
+
+.auth-page .auth-logo{position:absolute}
+.auth-form .legal-accept input[type=checkbox]{height:22px;min-height:22px;box-sizing:border-box}
+.auth-form button.auth-submit{min-height:46px;font-size:16px;gap:10px;justify-content:center}
+

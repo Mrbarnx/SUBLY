@@ -51,5 +51,9 @@ export const signOutDemoUser = () => {
 
 export const getRedirectTarget = (fallback = '/dashboard') => {
   const redirect = new URLSearchParams(window.location.search).get('redirect')
-  return redirect?.startsWith('/') ? redirect : fallback
+  try {
+    const url = new URL(redirect, window.location.origin)
+    if (redirect?.startsWith('/') && url.origin === window.location.origin && !url.pathname.startsWith('//')) return url.pathname + url.search + url.hash
+  } catch { return fallback }
+  return fallback
 }
